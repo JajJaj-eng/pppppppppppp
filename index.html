@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>送信</title>
+</head>
+<body style="text-align:center; padding-top:100px; font-family:sans-serif;">
+
+    <button id="btn" onclick="send()" style="padding:20px; font-size:20px; background:#ccc; color:white; border:none; border-radius:10px;" disabled>読み込み中...</button>
+    <p id="msg">準備しています...</p>
+
+    <!-- SDKの読み込み -->
+    <script src="https://line-scdn.net"></script>
+
+    <script>
+        const ID = '2009892193-VMOAgcGM';
+
+        async function init() {
+            try {
+                await liff.init({ liffId: ID });
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                } else {
+                    const b = document.getElementById('btn');
+                    b.disabled = false;
+                    b.style.background = '#06C755';
+                    b.innerText = '評価一覧を送信！';
+                    document.getElementById('msg').innerText = '準備OK！';
+                }
+            } catch (e) {
+                document.getElementById('msg').innerText = 'エラー：' + e.message;
+            }
+        }
+        
+        async function send() {
+            try {
+                await liff.sendMessages([{
+                    type: 'flex',
+                    altText: '評価一覧',
+                    contents: { "type": "bubble", "body": { "type": "box", "layout": "vertical", "contents": [{ "type": "text", "text": "評価一覧", "weight": "bold" }, { "type": "text", "text": "送信成功です！", "margin": "md" }] } }
+                }]);
+                liff.closeWindow();
+            } catch (e) {
+                alert('失敗：' + e.message);
+            }
+        }
+
+        // ページ読み込み完了を待たずに即実行
+        init();
+    </script>
+</body>
+</html>
